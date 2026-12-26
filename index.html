@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"> <!-- أضفنا dir="rtl" ليتناسب التصميم مع اللغة العربية على الموبايل -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Black Items</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+
+body{
+    font-family: 'Segoe UI', Arial, sans-serif; /* خط عصري ومريح للعين */
+    margin:20px;
+    background-color: #f8fafc; /* خلفية هادئة جداً لتريح العين */
+}
+
+/* لون أزرق جذاب وعصري للعنوان */
+h2{
+    color: #1e40af; 
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+/* تحسين مظهر مربع البحث ليكون أسهل للمس من الموبايل */
+#searchBox{
+    width:100%;
+    padding:14px;
+    font-size:18px;
+    box-sizing:border-box;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px; /* حواف دائرية ناعمة وعصرية */
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+/* تغيير لون إطار مربع البحث عند الضغط عليه للأزرق */
+#searchBox:focus {
+    border-color: #3b82f6;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    background: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); /* ظل خفيف يعطي مظهراً جذاباً */
+}
+
+th,td{
+    border:1px solid #e2e8f0;
+    padding:12px 10px; /* زيادة المساحة لتكون مريحة للقراءة من الموبايل */
+    text-align:right;
+}
+
+/* لون أزرق مميز وجميل لخلفية عناوين الجدول */
+th{
+    background:#3b82f6;
+    color: #ffffff; /* نص أبيض ليتناسق مع الأزرق */
+    font-weight: 600;
+}
+
+tr:hover{
+    background:#f1f5f9;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>Black Items</h2>
+
+<input
+    type="text"
+    id="searchBox"
+    placeholder="اكتب اسم المادة...">
+
+<table>
+    <thead>
+        <tr>
+            <th>Item</th>
+            <th>Quantity</th>
+            <th>Price</th>
+        </tr>
+    </thead>
+    <tbody id="results"></tbody>
+</table>
+
+<script>
+
+let allItems = [];
+
+fetch('BlackItems.xlsx')
+.then(response => response.arrayBuffer())
+.then(data => {
+
+    const workbook = XLSX.read(data,{type:'array'});
+    const sheet = workbook.Sheets[workbook.SheetNames[0]]; // الـ [0] الأساسية والمضمونة مكانها تماماً
+
+    allItems = XLSX.utils.sheet_to_json(sheet);
+
+    // التعديل الأول: عرض أول 100 مادة فوراً بمجرد انتهاء تحميل الملف دون انتظار الكتابة
+    render(allItems); 
+
+});
+
+document.getElementById('searchBox').addEventListener('input',function(){
+
+    const text = this.value.toLowerCase().trim();
+
+    const results = allItems.filter(item =>
+        String(item.Items || '')
+        .toLowerCase()
+        .includes(text)
+    );
+
+    render(results);
+
+});
+
+function render(data){
+
+    const tbody =
+    document.getElementById('results');
+
+    tbody.innerHTML = '';
+
+    data.slice(0,100).forEach(item => {
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${item.Items ?? ''}</td>
+            <td>${item.Quntity ?? ''}</td>
+            <td>${item.Price ?? ''}</td>
+        </tr>`;
+    });
+
+}
+
+</script>
+
+</body>
+</html>
